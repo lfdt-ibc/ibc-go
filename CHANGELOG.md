@@ -36,6 +36,12 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ## [Unreleased]
 
+### Dependencies
+
+* [\#9011](https://github.com/cosmos/ibc-go/pull/9011) Bump **github.com/cosmos/cosmos-sdk** to **0.55.0**
+* [\#9011](https://github.com/cosmos/ibc-go/pull/9011) Bump **github.com/cometbft/cometbft** to **0.40.0**
+* [\#9011](https://github.com/cosmos/ibc-go/pull/9011) Bump **Go** to **1.26**
+
 ### Bug Fixes
 
 * (apps/pfm) [\#9032](https://github.com/cosmos/ibc-go/pull/9032) fix(apps/pfm): remove legacy params before the v3 to v4 migration
