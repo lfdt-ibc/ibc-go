@@ -71,7 +71,6 @@ After the final edit, run the checks for the changed surface:
 | Any `go.mod` or `go.sum` | `make tidy-all`, then the Go checks above; review every module-file change |
 | Protobuf | `make proto-all`, `make proto-check-breaking`, then the Go checks above |
 | REST/gRPC service surface | Also run `make proto-swagger-gen` and verify the generated Swagger diff |
-| `docs/**` | `make lint-docs` and `make build-docs`; add `make check-docs-links` when links change |
 
 - Use `make lint`; do not substitute an ad hoc `golangci-lint` invocation.
 - `make test-unit` covers repository Go modules while excluding Docker-backed
@@ -80,8 +79,8 @@ After the final edit, run the checks for the changed surface:
 - Protobuf commands require Docker. If local build prerequisites for Ledger are
   unavailable, use the CI-equivalent `LEDGER_ENABLED=false make build` and say
   so in the handoff.
-- For instruction-only or other Markdown changes outside `docs/`,
-  `git diff --check` is sufficient unless the change affects executable commands.
+- For instruction-only or other Markdown changes, `git diff --check` is
+  sufficient unless the change affects executable commands.
 - Report each command run and any skipped or failed check; never claim a check
   passed without running it.
 
@@ -91,7 +90,13 @@ After the final edit, run the checks for the changed surface:
 - Non-minor work should link an accepted issue or specification. Architecture
   changes without an existing specification require an ADR under
   `docs/architecture/`.
-- Update relevant docs and the Unreleased changelog for user-visible, API, or
+- Updating the relevant documentation is mandatory for user-visible, API,
+  or state-machine changes. Documentation is not kept in this repository: it
+  lives in [lfdt-ibc/ibc](https://github.com/lfdt-ibc/ibc/tree/main/docs/ibc-go) and is
+  published at [ibcprotocol.dev](https://ibcprotocol.dev/docs/ibc-go/latest/intro). Open the documentation
+  change as a pull request there and link the two together; the change is not
+  complete until both are open.
+- Update the Unreleased changelog for user-visible, API, or
   state-machine changes. Include tests and godoc for new exported behavior.
 - Use Conventional Commits. Breaking changes use `type(api)!` or
   `type(statemachine)!`; API breaking takes precedence when both apply.

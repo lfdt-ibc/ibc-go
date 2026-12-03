@@ -5,7 +5,7 @@
 [![GoDoc](https://godoc.org/github.com/lfdt-ibc/ibc-go?status.svg)](https://pkg.go.dev/github.com/lfdt-ibc/ibc-go?tab=doc)
 [![codecov](https://codecov.io/gh/lfdt-ibc/ibc-go/graph/badge.svg?token=bvveHATeIn)](https://codecov.io/gh/lfdt-ibc/ibc-go)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/lfdt-ibc/ibc-go/badge)](https://scorecard.dev/viewer/?uri=github.com/lfdt-ibc/ibc-go)
-[![Discord](https://img.shields.io/discord/669268347736686612.svg)](https://discord.com/invite/interchain)
+[![Discord](https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/GRyJTnZuC2)
 [![Imported by](https://sourcegraph.com/github.com/lfdt-ibc/ibc-go/-/badge.svg)](https://sourcegraph.com/github.com/lfdt-ibc/ibc-go?badge)
 ![Tests / Code Coverage Status](https://github.com/lfdt-ibc/ibc-go/workflows/Tests%20/%20Code%20Coverage/badge.svg)
 ![E2E Status](https://github.com/lfdt-ibc/ibc-go/workflows/Tests%20/%20E2E/badge.svg)
@@ -14,10 +14,10 @@
 
 ## Synopsis
 
-The [Inter-Blockchain Communication protocol (IBC)](https://ibcprotocol.dev/) is a blockchain interoperability solution that allows blockchains to talk to each other. Blockchains that speak IBC can transfer any kind of data encoded in bytes — including tokens, messages, and arbitrary application logic. IBC is secure, permissionless, and designed to connect sovereign blockchains into a single interoperable network. For information on what IBC is and how it works, please read [the docs](https://docs.cosmos.network/ibc/latest/intro).
+The [Inter-Blockchain Communication protocol (IBC)](https://ibcprotocol.dev/) is a blockchain interoperability solution that allows blockchains to talk to each other. Blockchains that speak IBC can transfer any kind of data encoded in bytes — including tokens, messages, and arbitrary application logic. IBC is secure, permissionless, and designed to connect sovereign blockchains into a single interoperable network. For information on what IBC is and how it works, please read [the docs](https://ibcprotocol.dev/docs/ibc-go/latest/intro).
 
 
-The IBC implementation in Golang `ibc-go` has been used in production by the majority of the 200+ chains that have utilized IBC. It is built as a Cosmos SDK module. To understand more about how to use the `ibc-go` module as well as learn more about the IBC Protocol, please check out [our docs](https://docs.cosmos.network/ibc/latest/intro).
+The IBC implementation in Golang `ibc-go` has been used in production by the majority of the 200+ chains that have utilized IBC. It is built as a Cosmos SDK module. To understand more about how to use the `ibc-go` module as well as learn more about the IBC Protocol, please check out [our docs](https://ibcprotocol.dev/docs/ibc-go/latest/intro).
 
 ## Releases
 
@@ -33,9 +33,12 @@ IBC has an extensive list of applications, middleware, and tools, including rela
 
 ## Developer Community and Support
 
-The issue list of this repo is exclusively for bug reports and feature requests. We have active, helpful communities on Discord, Telegram, and Slack.
+The issue list of this repo is exclusively for bug reports and feature requests.
 
-**| Need Help? | Support & Community: [Talk to an Expert](https://cosmos.network/interest-form) - [Join the #Cosmos-tech Slack Channel](https://forms.gle/A8jawLgB8zuL1FN36) |**
+- [IBC on the LFDT Discord](https://discord.gg/GRyJTnZuC2) — general questions, interoperability requirements, and development discussion happen in `#ibc-general`, which this link opens directly. It is the best place to reach maintainers.
+- Community calls are monthly and open to anyone; maintainers hold issue triage every two weeks. Times and joining links are posted in the Discord.
+- [CONTRIBUTING.md](CONTRIBUTING.md) covers how to create issues and propose changes. [GOVERNANCE.md](GOVERNANCE.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) cover how decisions are made and what is expected of participants.
+- Visit the [Get involved](https://ibcprotocol.dev/get-involved) page for more info.
 
 ## Security
 
@@ -112,7 +115,7 @@ If you are interested in working on an issue, please comment on it. We will be h
 ### IBC Information
 
 - [IBC Protocol Specification and Standards](https://github.com/lfdt-ibc/ibc)
-- [Documentation](https://docs.cosmos.network/ibc/)
+- [Documentation](https://ibcprotocol.dev/docs/ibc-go/latest/intro) — sources in [lfdt-ibc/ibc](https://github.com/lfdt-ibc/ibc/tree/main/docs/ibc-go)
 
 ### Cosmos Stack Libraries
 

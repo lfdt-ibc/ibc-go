@@ -9,6 +9,7 @@ What does this change and why. Link the issue: fixes #
 - [ ] AI assistance, if any, disclosed with a Co-Authored-By or Assisted-By trailer in the commit body
 - [ ] Commit messages follow Conventional Commits
 - [ ] Tests added or updated, covering expected and error paths
+- [ ] Documentation updated in [lfdt-ibc/ibc](https://github.com/lfdt-ibc/ibc/tree/main/docs/ibc-go)
 - [ ] CI is green
 - [ ] SPDX license header on new files
 - [ ] Pull request title follows Conventional Commits (the changelog is generated from it)

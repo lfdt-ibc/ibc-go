@@ -57,6 +57,12 @@ Proposals and ADRs proceed under lazy consensus. Anyone can comment, and an obje
 
 Write commit messages in Conventional Commits form, for example fix(core): correct packet timeout handling. The history is a record people rely on to understand why a change was made and it feeds release notes.
 
+## Documentation
+
+Updating the relevant documentation is mandatory for any change that alters behaviour, a public interface or how the software is used. The documentation is not kept in this repository: it lives in [lfdt-ibc/ibc](https://github.com/lfdt-ibc/ibc/tree/main/docs/ibc-go) and is published at [ibcprotocol.dev](https://ibcprotocol.dev/docs/ibc-go/latest/intro). Open the documentation change as a PR there and link the two pull requests to each other. A change is not complete until both are open.
+
+What remains under `docs/` is not documentation pages: Architecture Decision Records, audit reports, contributor guides, requirements specs and the swagger spec. Those are still changed here.
+
 ## Testing and CI
 
 Include tests appropriate to the change, covering the expected path and error handling. Some changes, such as documentation, do not need tests. Where adding coverage needs a large test-suite refactor, or where end-to-end tests are tracked separately, that work can be split into its own pull request or issue, noted in the description. Passing public CI is a hard gate for merge, not a formality. If a status check fails for a reason you believe is unrelated to your change, leave a comment explaining why and a maintainer will look into it.
