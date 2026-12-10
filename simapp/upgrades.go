@@ -132,8 +132,7 @@ func (app *SimApp) registerUpgradeHandlers() {
 		app.SetStoreLoader(upgradetypes.UpgradeStoreLoader(upgradeInfo.Height, &storeUpgrades))
 	}
 
-	// NOTE: v11.3 assumes an upgrade from ibc-go/v10, like v11.2. Chains already on ibc-go/v11 use
-	// V11_3FromV11, which adds no stores.
+	// NOTE: Remove gmptypes.StoreKey here if you are upgrading from v11 to v11.1 as v11 upgrade handler will run
 	if upgradeInfo.Name == upgrades.V11_3 && !app.UpgradeKeeper.IsSkipHeight(upgradeInfo.Height) {
 		storeUpgrades := storetypes.StoreUpgrades{
 			Added: []string{gmptypes.StoreKey, ratelimittypes.StoreKey, packetforwardtypes.StoreKey},
