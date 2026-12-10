@@ -70,7 +70,7 @@ jobs:
           },
           {
             tag: v11.2.0,
-            upgrade-plan: v11.3-from-v11,
+            upgrade-plan: v11.3-from-v11.2,
             test: TestV10ToV11ChainUpgrade
           },
         ]
