@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  DOCKER_IMAGE_NAME: ghcr.io/cosmos/ibc-go-simd
+  DOCKER_IMAGE_NAME: ghcr.io/lfdt-ibc/ibc-go-simd
 
 jobs:
   docker-build:

@@ -25,7 +25,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  ORG: cosmos
+  ORG: lfdt-ibc
   IMAGE_NAME: ibc-go-simd
   RELEASE_BRANCH: ${{ inputs.release-branch || 'main' }}
   IBC_GO_VERSION: ${{ inputs.ibc-go-version || 'latest' }}
@@ -222,7 +222,7 @@ jobs:
       release-version: "${{ needs.determine-image-tag.outputs.release-version }}"
       chain: "chain-a"
       # TODO: the standard simd forgot to wire the ibc v2 router, so we use the wasm image even though wasm is not required for the test.
-      chain-image: "ghcr.io/cosmos/ibc-go-wasm-simd"
+      chain-image: "ghcr.io/lfdt-ibc/ibc-go-wasm-simd"
 
   transfer-ibc-v2-test-b:
     needs:
@@ -234,7 +234,7 @@ jobs:
       release-version: "${{ needs.determine-image-tag.outputs.release-version }}"
       chain: "chain-b"
       # TODO: the standard simd forgot to wire the ibc v2 router, so we use the wasm image even though wasm is not required for the test.
-      chain-image: "ghcr.io/cosmos/ibc-go-wasm-simd"
+      chain-image: "ghcr.io/lfdt-ibc/ibc-go-wasm-simd"
 
   upgrade-genesis-test:
     needs:
