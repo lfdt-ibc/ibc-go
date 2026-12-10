@@ -24,6 +24,10 @@ const (
 	V11_2 = "v11.2"
 	// V11_2LegacyIBCApps defines the upgrade name for direct legacy v10 ibc-apps upgrades to ibc-go/v11.2.
 	V11_2LegacyIBCApps = "v11.2-legacy-ibc-apps"
+	// V11_3 defines the upgrade name for the ibc-go/v11.3 upgrade handler, for chains upgrading from ibc-go/v10.
+	V11_3 = "v11.3"
+	// V11_3FromV11 defines the upgrade name for chains upgrading to ibc-go/v11.3 from an earlier ibc-go/v11 release.
+	V11_3FromV11 = "v11.3-from-v11"
 )
 
 // CreateDefaultUpgradeHandler creates an upgrade handler which can be used for regular upgrade tests
