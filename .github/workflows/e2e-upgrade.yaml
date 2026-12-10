@@ -63,6 +63,16 @@ jobs:
             upgrade-plan: v11.1,
             test: TestV10ToV11ChainUpgrade
           },
+          {
+            tag: v10.7.0,
+            upgrade-plan: v11.3,
+            test: TestV10ToV11ChainUpgrade
+          },
+          {
+            tag: v11.2.0,
+            upgrade-plan: v11.3-from-v11,
+            test: TestV10ToV11ChainUpgrade
+          },
         ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
