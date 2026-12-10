@@ -63,6 +63,16 @@ jobs:
             upgrade-plan: v11.1,
             test: TestV10ToV11ChainUpgrade
           },
+          {
+            tag: v10.7.0,
+            upgrade-plan: v11.3,
+            test: TestV10ToV11ChainUpgrade
+          },
+          {
+            tag: v11.2.0,
+            upgrade-plan: v11.3-from-v11.2,
+            test: TestV10ToV11ChainUpgrade
+          },
         ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -90,7 +100,7 @@ jobs:
         if: ${{ failure() }}
         continue-on-error: true
         with:
-          name: '${{ matrix.test-config.entrypoint }}-${{ matrix.test-config.test }}'
+          name: '${{ matrix.test-config.test }}-${{ matrix.test-config.tag }}-to-${{ matrix.test-config.upgrade-plan }}'
           path: e2e/diagnostics
           retention-days: 5
 
