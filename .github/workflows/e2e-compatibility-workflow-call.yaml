@@ -50,8 +50,6 @@ jobs:
     steps:
       - name: Checkout the ibc-go repo
         uses: actions/checkout@v6
-        with:
-          repository: cosmos/ibc-go
       - uses: actions/setup-go@v6
         with:
           go-version: '1.25.9'
