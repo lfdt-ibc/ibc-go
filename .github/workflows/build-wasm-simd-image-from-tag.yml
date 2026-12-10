@@ -9,7 +9,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  ORG: cosmos
+  ORG: lfdt-ibc
   IMAGE_NAME: ibc-go-wasm-simd
   GIT_TAG: "${{ inputs.tag }}"
 
