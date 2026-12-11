@@ -49,9 +49,6 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ### Dependencies
 
-* [\#9011](https://github.com/cosmos/ibc-go/pull/9011) Bump **github.com/cosmos/cosmos-sdk** to **0.55.2**
-* [\#9011](https://github.com/cosmos/ibc-go/pull/9011) Bump **github.com/cometbft/cometbft** to **0.40.1**
-* [\#9011](https://github.com/cosmos/ibc-go/pull/9011) Bump **Go** to **1.26**
 * (light-clients/08-wasm) [\#9175](https://github.com/lfdt-ibc/ibc-go/pull/9175) Replace the GPL-3.0 **github.com/OffchainLabs/prysm/v6** with the Apache-2.0 **github.com/supranational/blst@v0.3.17** in `blsverifier`.
 
 ### API Breaking
@@ -68,12 +65,33 @@ Ref: https://keepachangelog.com/en/1.0.0/
 ### Bug Fixes
 
 * (core/02-client) [\#9080](https://github.com/cosmos/ibc-go/pull/9080) Return an error from `RecoverClient` when the substitute client is of a different client type than the subject instead of panicking in the subject light client module.
-* (apps/pfm) [\#9006](https://github.com/cosmos/ibc-go/pull/9006) fix(apps/pfm): remove legacy params before the v3 to v4 migration
 * (apps/rate-limiting) [\#8767](https://github.com/cosmos/ibc-go/pull/8767) Fix string conflict in rate-limiting prefix iterator
 * (core, apps) [\#9024](https://github.com/cosmos/ibc-go/pull/9024) Decode base64 `--page-key` in CLI queries so a printed `next_key` round-trips. `--page-key` now expects that base64 value, not raw bytes.
 * (light-clients/08-wasm) [\#9025](https://github.com/cosmos/ibc-go/pull/9025) Wire pagination flags into the `checksums` CLI query; they were previously accepted but ignored. Bare invocations now report `pagination.total` as `0`; pass `--count-total` for the real count.
 
 ### Testing API
+
+## [v11.3.0](https://github.com/lfdt-ibc/ibc-go/releases/tag/v11.3.0) - 2026-12-11
+
+### Dependencies
+
+* [\#9182](https://github.com/lfdt-ibc/ibc-go/pull/9182) Bump **github.com/cosmos/cosmos-sdk** to **0.55.2** (backport of [\#9011](https://github.com/cosmos/ibc-go/pull/9011))
+* [\#9182](https://github.com/lfdt-ibc/ibc-go/pull/9182) Bump **github.com/cometbft/cometbft** to **0.40.1** (backport of [\#9011](https://github.com/cosmos/ibc-go/pull/9011))
+* [\#9182](https://github.com/lfdt-ibc/ibc-go/pull/9182) Bump **Go** to **1.26** (backport of [\#9011](https://github.com/cosmos/ibc-go/pull/9011))
+
+### Bug Fixes
+
+* (apps/pfm) [\#9032](https://github.com/cosmos/ibc-go/pull/9032) fix(apps/pfm): remove legacy params before the v3 to v4 migration (backport of [\#9006](https://github.com/cosmos/ibc-go/pull/9006))
+
+## [v11.2.0](https://github.com/cosmos/ibc-go/releases/tag/v11.2.0) - 2026-07-15
+
+### Features
+
+* (apps/rate-limiting) [\#8991](https://github.com/cosmos/ibc-go/pull/8991) feat: rate limiting middleware. (backport of [\#8268](https://github.com/cosmos/ibc-go/pull/8268))
+
+### Improvements
+
+* (apps/rate-limiting) [\#8995](https://github.com/cosmos/ibc-go/pull/8995) style(ratelimit)!: fix typos (backport of [\#8994](https://github.com/cosmos/ibc-go/pull/8994))
 
 ## [v11.1.0](https://github.com/cosmos/ibc-go/releases/tag/v11.1.0) - 2026-05-20
 
