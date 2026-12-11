@@ -36,6 +36,8 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ## [Unreleased]
 
+## [v11.3.0](https://github.com/lfdt-ibc/ibc-go/releases/tag/v11.3.0) - 2026-12-11
+
 ### Dependencies
 
 * [\#9011](https://github.com/cosmos/ibc-go/pull/9011) Bump **github.com/cosmos/cosmos-sdk** to **0.55.2**
