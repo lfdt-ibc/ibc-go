@@ -31,7 +31,6 @@ func GetQueryCmd() *cobra.Command {
 		GetCmdQueryHeader(),
 		GetCmdSelfConsensusState(),
 		GetCmdClientParams(),
-		GetCmdClientParams(),
 		GetCmdQueryClientCreator(),
 		GetCmdQueryClientConfig(),
 	)
