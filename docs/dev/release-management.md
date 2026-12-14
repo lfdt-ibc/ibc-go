@@ -78,15 +78,10 @@ For each sub-module, from the release branch:
     - Update the [list of supported release lines in README.md](../../RELEASES.md#releases), if necessary.
     - Update the manual [e2e `simd`](https://github.com/lfdt-ibc/ibc-go/blob/main/.github/workflows/e2e-manual-simd.yaml) test workflow:
         - Remove any tags that might not be recommended anymore. 
-    - Update docs site:
-        - If the release is occurring on the main branch, on the latest version, then run `npm run docusaurus docs:version vX.Y.Z` in the `docs/` directory. (where `X.Y.Z` is the new version number)
-        - If the release is occurring on an older release branch, then make a PR to the main branch called `docs: new release vX.Y.Z` doing the following:
-            - Update the content of the docs found in `docs/versioned_docs/version-vx.y.z` if needed. (where `x.y.z` is the previous version number)
-            - Update the version number of the older release branch by changing the version number of the older release branch in:
-                - In `docs/versions.json`.
-                - Rename `docs/versioned_sidebars/version-vx.y.z-sidebars.json`
-                - Rename `docs/versioned_docs/version-vx.y.z`
-    - After changes to docs site are deployed, check [ibc.cosmos.network](https://ibc.cosmos.network) is updated.
+    - Update the docs in [lfdt-ibc/ibc](https://github.com/lfdt-ibc/ibc/tree/main/docs/ibc-go):
+        - Update permalinks with links of the released tag.
+        - Version the docs for the new release, following that repository's own release process.
+    - After changes to the docs are deployed, check [ibcprotocol.dev](https://ibcprotocol.dev/docs/ibc-go/latest/intro) is updated.
 
 ## Point release procedure
 

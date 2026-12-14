@@ -168,47 +168,6 @@ godocs:
 	@echo "--> Wait a few seconds and visit http://localhost:6060/pkg/github.com/cosmos/cosmos-sdk/types"
 	godoc -http=:6060
 
-#? build-docs: Build documentation
-build-docs:
-	@cd docs && npm ci && npm run build
-
-#? serve-docs: Run docs server
-serve-docs:
-	@cd docs && npm run serve
-
-# If the DOCS_VERSION variable is not set, display an error message and exit
-ifndef DOCS_VERSION
-#? tag-docs-version: Tag the docs version
-tag-docs-version:
-	@echo "Error: DOCS_VERSION is not set. Use 'make tag-docs-version DOCS_VERSION=<version>' to set it. For example: 'make tag-docs-version DOCS_VERSION=v8.0.x'"
-	@exit 1
-else
-tag-docs-version:
-	@cd docs && npm run docusaurus docs:version $(DOCS_VERSION)
-endif
-
-check-docs-links:
-	@command -v lychee >/dev/null 2>&1 || { echo "ERROR: lychee is not installed (https://lychee.cli.rs/installation/)" >&2; exit 1; }
-	@echo "Checking links in documentation..."
-	@lychee --root-dir $(CURDIR)/docs/docs \
-		--cache \
-		--cache-exclude-status 429 \
-		--max-cache-age 1w \
-		--retry-wait-time 30 \
-		--max-retries 25 \
-		--max-concurrency 25 \
-		--remap '($(CURDIR)/docs)(/docs/)(architecture/|events/)([^#]+?)(#[^#]+)?$$ $$1/$$3/$$4.md' \
-		'./docs/docs'
-
-lint-docs:
-	@command -v markdownlint-cli2 >/dev/null 2>&1 || { \
-	  echo "ERROR: markdownlint-cli2 is not installed" >&2; exit 1; \
-	}
-	@echo "Linting documentation..."
-	@find docs/docs -type f -name '*.md' | xargs markdownlint-cli2
-
-.PHONY: build-docs serve-docs tag-docs-version
-
 ###############################################################################
 ###                           Tests & Simulation                            ###
 ###############################################################################

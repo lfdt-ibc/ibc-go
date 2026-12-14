@@ -63,6 +63,16 @@ jobs:
             upgrade-plan: v11.1,
             test: TestV10ToV11ChainUpgrade
           },
+          {
+            tag: v10.7.0,
+            upgrade-plan: v11.3,
+            test: TestV10ToV11ChainUpgrade
+          },
+          {
+            tag: v11.2.0,
+            upgrade-plan: v11.3-from-v11.2,
+            test: TestV10ToV11ChainUpgrade
+          },
         ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -70,7 +80,7 @@ jobs:
           repository: lfdt-ibc/ibc-go
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
-          go-version: '1.26.10'
+          go-version-file: 'e2e/go.mod'
           cache-dependency-path: 'e2e/go.sum'
       - name: Run e2e Test
         id: e2e_test
@@ -90,7 +100,7 @@ jobs:
         if: ${{ failure() }}
         continue-on-error: true
         with:
-          name: '${{ matrix.test-config.entrypoint }}-${{ matrix.test-config.test }}'
+          name: '${{ matrix.test-config.test }}-${{ matrix.test-config.tag }}-to-${{ matrix.test-config.upgrade-plan }}'
           path: e2e/diagnostics
           retention-days: 5
 
@@ -121,7 +131,7 @@ jobs:
           repository: lfdt-ibc/ibc-go
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
-          go-version: '1.26.10'
+          go-version-file: 'e2e/go.mod'
           cache-dependency-path: 'e2e/go.sum'
       - name: Build current simd image
         run: |
