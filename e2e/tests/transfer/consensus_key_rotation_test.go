@@ -51,8 +51,7 @@ type ConsensusKeyRotationTestSuite struct {
 	transferTester
 }
 
-// setupChains starts the chains for a single test. Tests call it after any skip so that skipped
-// tests do not start networks.
+// setupChains starts the chains for a single test.
 func (s *ConsensusKeyRotationTestSuite) setupChains(ctx context.Context) {
 	s.SetupChains(ctx, 2, nil, withNumValidatorsFn(numValidatorsPerChain))
 }
@@ -219,8 +218,7 @@ func (s *ConsensusKeyRotationTestSuite) rotateConsensusKey(ctx context.Context, 
 }
 
 // assertCommitSignedBy asserts that a commit for a height at or after minHeight carries a signature
-// from pubKey. The other validators hold enough voting power to keep producing blocks without the
-// rotated validator, so block production alone does not show that the validator signs with its new key.
+// from pubKey.
 func (s *ConsensusKeyRotationTestSuite) assertCommitSignedBy(ctx context.Context, chain *cosmos.CosmosChain, pubKey cmtcrypto.PubKey, minHeight int64) {
 	address := pubKey.Address()
 	client := chain.GetNode().Client
