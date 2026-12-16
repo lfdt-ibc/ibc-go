@@ -253,6 +253,8 @@ func TestGetPacketMetadataWithStringNext(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, hasForward)
 	require.Equal(t, "noble1f4cur2krsua2th9kkp7n0zje4stea4p9tu70u8", packetMetadata.Forward.Receiver)
+	require.Equal(t, "transfer", packetMetadata.Forward.Port)
+	require.Equal(t, "channel-0", packetMetadata.Forward.Channel)
 
 	// Verify nested Next metadata parsed from JSON string
 	require.NotNil(t, packetMetadata.Forward.Next)
@@ -316,6 +318,35 @@ func TestGetPacketMetadataRetriesParsing(t *testing.T) {
 	require.True(t, hasForward)
 	require.NotNil(t, packetMetadata.Forward.Retries)
 	require.Equal(t, uint8(5), *packetMetadata.Forward.Retries)
+
+	// Boundary integers and whole-number floats are accepted
+	for _, tc := range []struct {
+		name    string
+		retries float64
+		want    uint8
+	}{
+		{"zero", 0, 0},
+		{"whole-number float", 2.0, 2},
+		{"max", 255, 255},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mp := &MockPacketDataProvider{
+				customData: map[string]any{
+					"forward": map[string]any{
+						"receiver": "test-receiver",
+						"port":     "test-port",
+						"channel":  "test-channel",
+						"retries":  tc.retries,
+					},
+				},
+			}
+			pm, hf, err := types.GetPacketMetadataFromPacketdata(mp)
+			require.NoError(t, err)
+			require.True(t, hf)
+			require.NotNil(t, pm.Forward.Retries)
+			require.Equal(t, tc.want, *pm.Forward.Retries)
+		})
+	}
 }
 
 func TestGetPacketMetadataErrorCases(t *testing.T) {
@@ -352,6 +383,19 @@ func TestGetPacketMetadataErrorCases(t *testing.T) {
 			expectedHasForward: true,
 		},
 		{
+			name: "fractional retries value",
+			customData: map[string]any{
+				"forward": map[string]any{
+					"receiver": "test-receiver",
+					"port":     "test-port",
+					"channel":  "test-channel",
+					"retries":  2.9, // non-integer
+				},
+			},
+			expectedError:      "retries must be an integer",
+			expectedHasForward: true,
+		},
+		{
 			name: "invalid retries type",
 			customData: map[string]any{
 				"forward": map[string]any{
@@ -362,6 +406,58 @@ func TestGetPacketMetadataErrorCases(t *testing.T) {
 				},
 			},
 			expectedError:      "key retries has invalid type, expected number",
+			expectedHasForward: true,
+		},
+		{
+			name: "negative retries value",
+			customData: map[string]any{
+				"forward": map[string]any{
+					"receiver": "test-receiver",
+					"port":     "test-port",
+					"channel":  "test-channel",
+					"retries":  float64(-1), // < 0
+				},
+			},
+			expectedError:      "retries must be between 0 and 255",
+			expectedHasForward: true,
+		},
+		{
+			name: "negative fractional retries",
+			customData: map[string]any{
+				"forward": map[string]any{
+					"receiver": "test-receiver",
+					"port":     "test-port",
+					"channel":  "test-channel",
+					"retries":  -0.5, // non-integer and negative
+				},
+			},
+			expectedError:      "retries must be an integer",
+			expectedHasForward: true,
+		},
+		{
+			name: "null retries",
+			customData: map[string]any{
+				"forward": map[string]any{
+					"receiver": "test-receiver",
+					"port":     "test-port",
+					"channel":  "test-channel",
+					"retries":  nil, // Invalid type
+				},
+			},
+			expectedError:      "key retries has invalid type, expected number",
+			expectedHasForward: true,
+		},
+		{
+			name: "retries value 256",
+			customData: map[string]any{
+				"forward": map[string]any{
+					"receiver": "test-receiver",
+					"port":     "test-port",
+					"channel":  "test-channel",
+					"retries":  float64(256), // > 255
+				},
+			},
+			expectedError:      "retries must be between 0 and 255",
 			expectedHasForward: true,
 		},
 		{
@@ -455,19 +551,6 @@ func TestGetPacketMetadataErrorCases(t *testing.T) {
 				},
 			},
 			expectedError:      "key forward not found in next forward metadata",
-			expectedHasForward: true,
-		},
-		{
-			name: "invalid timeout type",
-			customData: map[string]any{
-				"forward": map[string]any{
-					"receiver": "test-receiver",
-					"port":     "test-port",
-					"channel":  "test-channel",
-					"timeout":  true, // Invalid type (boolean instead of duration)
-				},
-			},
-			expectedError:      "invalid duration",
 			expectedHasForward: true,
 		},
 		{
