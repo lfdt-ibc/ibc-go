@@ -54,11 +54,11 @@ type ConsensusKeyRotationTestSuite struct {
 // setupChains starts the chains for a single test. Tests call it after any skip so that skipped
 // tests do not start networks.
 func (s *ConsensusKeyRotationTestSuite) setupChains(ctx context.Context) {
-	s.SetupChains(ctx, 2, nil, withNumValidators(numValidatorsPerChain))
+	s.SetupChains(ctx, 2, nil, withNumValidatorsFn(numValidatorsPerChain))
 }
 
 func (s *ConsensusKeyRotationTestSuite) TestMsgTransfer_SingleValidatorConsensusKeyRotation() {
-	ctx := context.TODO()
+	ctx := s.T().Context()
 	s.setupChains(ctx)
 	chainA, _ := s.GetChains()
 	cosmosChainA := s.toCosmosChain(chainA)
@@ -71,7 +71,7 @@ func (s *ConsensusKeyRotationTestSuite) TestMsgTransfer_SingleValidatorConsensus
 func (s *ConsensusKeyRotationTestSuite) TestMsgTransfer_SingleValidatorMlDsa65ConsensusKeyRotation() {
 	s.T().Skip("hermes cannot parse ml_dsa_65 in the validator pub_key_types consensus param, nor commits containing ml-dsa-65 signatures")
 
-	ctx := context.TODO()
+	ctx := s.T().Context()
 	s.setupChains(ctx)
 	chainA, _ := s.GetChains()
 	cosmosChainA := s.toCosmosChain(chainA)
@@ -88,7 +88,7 @@ func (s *ConsensusKeyRotationTestSuite) TestMsgTransfer_SingleValidatorMlDsa65Co
 func (s *ConsensusKeyRotationTestSuite) TestMsgTransfer_SingleValidatorSecp256k1EthConsensusKeyRotation() {
 	s.T().Skip("hermes cannot parse secp256k1eth in the validator pub_key_types consensus param, nor commits containing secp256k1eth signatures")
 
-	ctx := context.TODO()
+	ctx := s.T().Context()
 	s.setupChains(ctx)
 	chainA, _ := s.GetChains()
 	cosmosChainA := s.toCosmosChain(chainA)
@@ -102,7 +102,7 @@ func (s *ConsensusKeyRotationTestSuite) TestMsgTransfer_SingleValidatorSecp256k1
 func (s *ConsensusKeyRotationTestSuite) TestMsgTransfer_FullValidatorSetConsensusKeyRotation() {
 	s.T().Skip("hermes cannot update a client from a trusted height whose validator set shares no validators with the target header after a full consensus key rotation")
 
-	ctx := context.TODO()
+	ctx := s.T().Context()
 	s.setupChains(ctx)
 	_, chainB := s.GetChains()
 	cosmosChainB := s.toCosmosChain(chainB)
@@ -329,8 +329,8 @@ func (s *ConsensusKeyRotationTestSuite) allowConsensusPubKeyType(ctx context.Con
 	s.ExecuteAndPassGovV1Proposal(ctx, msg, chain, proposer)
 }
 
-// withNumValidators sets the number of validators of every chain.
-func withNumValidators(numValidators int) testsuite.ChainOptionConfiguration {
+// withNumValidatorsFn sets the number of validators of every chain.
+func withNumValidatorsFn(numValidators int) testsuite.ChainOptionConfiguration {
 	return func(options *testsuite.ChainOptions) {
 		for _, spec := range options.ChainSpecs {
 			spec.NumValidators = &numValidators
