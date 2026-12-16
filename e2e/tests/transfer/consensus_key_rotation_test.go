@@ -27,6 +27,7 @@ import (
 	"github.com/cometbft/cometbft/crypto/secp256k1eth"
 	cmtjson "github.com/cometbft/cometbft/libs/json"
 	"github.com/cometbft/cometbft/privval"
+	cmttypes "github.com/cometbft/cometbft/types"
 
 	"github.com/lfdt-ibc/ibc-go/e2e/testsuite"
 	"github.com/lfdt-ibc/ibc-go/e2e/testsuite/query"
@@ -214,6 +215,39 @@ func (s *ConsensusKeyRotationTestSuite) rotateConsensusKey(ctx context.Context, 
 
 	s.Require().NoError(test.WaitForBlocks(ctx, 2, chain), "chain did not produce blocks after the validator restarted")
 	s.Require().True(s.validatorSetContainsPubKey(ctx, chain, pubKey), "rotated consensus key is not in the validator set")
+	s.assertCommitSignedBy(ctx, chain, pubKey, applyHeight)
+}
+
+// assertCommitSignedBy asserts that a commit for a height at or after minHeight carries a signature
+// from pubKey. The other validators hold enough voting power to keep producing blocks without the
+// rotated validator, so block production alone does not show that the validator signs with its new key.
+func (s *ConsensusKeyRotationTestSuite) assertCommitSignedBy(ctx context.Context, chain *cosmos.CosmosChain, pubKey cmtcrypto.PubKey, minHeight int64) {
+	address := pubKey.Address()
+	client := chain.GetNode().Client
+
+	err := test.WaitForCondition(2*time.Minute, time.Second, func() (bool, error) {
+		latestHeight, err := chain.Height(ctx)
+		if err != nil {
+			return false, err
+		}
+		height := latestHeight - 1
+		if height < minHeight {
+			return false, nil
+		}
+
+		commitRes, err := client.Commit(ctx, &height)
+		if err != nil {
+			return false, err
+		}
+
+		for _, sig := range commitRes.Commit.Signatures {
+			if sig.BlockIDFlag == cmttypes.BlockIDFlagCommit && sig.ValidatorAddress.String() == address.String() {
+				return true, nil
+			}
+		}
+		return false, nil
+	})
+	s.Require().NoError(err, "no commit was signed with the rotated consensus key")
 }
 
 func (s *ConsensusKeyRotationTestSuite) rotationApplyHeight(ctx context.Context, chain *cosmos.CosmosChain, txHash string) int64 {
