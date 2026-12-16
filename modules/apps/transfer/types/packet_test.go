@@ -111,6 +111,17 @@ func (s *TypesTestSuite) TestPacketDataProvider() {
 			"string",
 		},
 		{
+			"success: src_callback has numeric value (decoded as float64)",
+			types.FungibleTokenPacketData{
+				Denom:    packetDenom,
+				Amount:   packetAmount,
+				Sender:   sender,
+				Receiver: receiver,
+				Memo:     `{"src_callback": 5}`,
+			},
+			float64(5),
+		},
+		{
 			"failure: empty memo",
 			types.FungibleTokenPacketData{
 				Denom:    packetDenom,
