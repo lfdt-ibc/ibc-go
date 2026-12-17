@@ -4,6 +4,7 @@ package types_test
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 	"time"
 
@@ -468,6 +469,32 @@ func TestGetPacketMetadataErrorCases(t *testing.T) {
 				},
 			},
 			expectedError:      "invalid duration",
+			expectedHasForward: true,
+		},
+		{
+			name: "fractional retries value",
+			customData: map[string]any{
+				"forward": map[string]any{
+					"receiver": "test-receiver",
+					"port":     "test-port",
+					"channel":  "test-channel",
+					"retries":  float64(2.5),
+				},
+			},
+			expectedError:      "retries must be an integer",
+			expectedHasForward: true,
+		},
+		{
+			name: "NaN retries value",
+			customData: map[string]any{
+				"forward": map[string]any{
+					"receiver": "test-receiver",
+					"port":     "test-port",
+					"channel":  "test-channel",
+					"retries":  math.NaN(),
+				},
+			},
+			expectedError:      "retries must be an integer",
 			expectedHasForward: true,
 		},
 		{
