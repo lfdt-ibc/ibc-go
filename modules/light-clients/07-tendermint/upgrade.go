@@ -38,6 +38,11 @@ func (cs ClientState) VerifyUpgradeAndUpdateState(
 	upgradedClient exported.ClientState, upgradedConsState exported.ConsensusState,
 	upgradeClientProof, upgradeConsStateProof []byte,
 ) error {
+	// The standard revision-upgrade proof authenticates only the public
+	// NextValidatorsHash. It cannot establish a new native trust anchor.
+	if IsPaired(clientStore) {
+		return errorsmod.Wrap(clienttypes.ErrInvalidUpgradeClient, "revision upgrade lacks paired consensus commitments")
+	}
 	if len(cs.UpgradePath) == 0 {
 		return errorsmod.Wrap(clienttypes.ErrInvalidUpgradeClient, "cannot upgrade client, no upgrade path set")
 	}

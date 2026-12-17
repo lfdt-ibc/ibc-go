@@ -60,6 +60,7 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ### State Machine Breaking
 
+* (07-tendermint) Add experimental opt-in to ML-DSA-65 verification for [CometBFT #6222](https://github.com/cometbft/cometbft/pull/6222). Coordinate the host upgrade because the verifier changes store access and gas usage. Existing client identifiers and channels are preserved.
 * (apps/rate-limiting) [\#8937](https://github.com/cosmos/ibc-go/pull/8937) imp(ratelimit): use collections for pending markers.
 * (core/04-channel) [\#9033](https://github.com/cosmos/ibc-go/pull/9033) Reject in `SendPacket` a timeout height whose revision number exceeds the counterparty client's current revision number (an unreachable timeout that can never elapse). See [\#8653](https://github.com/cosmos/ibc-go/issues/8653).
 

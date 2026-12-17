@@ -3,7 +3,6 @@
 package tendermint
 
 import (
-	"bytes"
 	"time"
 
 	errorsmod "cosmossdk.io/errors"
@@ -78,8 +77,10 @@ func (h Header) ValidateBasic() error {
 	if err != nil {
 		return errorsmod.Wrap(err, "validator set is not tendermint validator set")
 	}
-	if !bytes.Equal(h.Header.ValidatorsHash, tmValset.Hash()) {
-		return errorsmod.Wrap(clienttypes.ErrInvalidHeader, "validator set does not match hash")
+	// During the compatibility window ValidatorsHash commits to the Ed25519
+	// projection. The native set is committed separately through ConsensusHash.
+	if err := tmSignedHeader.ValidateValidatorSet(tmValset); err != nil {
+		return errorsmod.Wrapf(clienttypes.ErrInvalidHeader, "validator set does not match hash: %v", err)
 	}
 	return nil
 }

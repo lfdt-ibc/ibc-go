@@ -3,7 +3,6 @@
 package tendermint
 
 import (
-	"bytes"
 	"fmt"
 
 	errorsmod "cosmossdk.io/errors"
@@ -16,7 +15,6 @@ import (
 	cmttypes "github.com/cometbft/cometbft/types"
 
 	clienttypes "github.com/lfdt-ibc/ibc-go/v11/modules/core/02-client/types"
-	commitmenttypes "github.com/lfdt-ibc/ibc-go/v11/modules/core/23-commitment/types"
 	host "github.com/lfdt-ibc/ibc-go/v11/modules/core/24-host"
 	"github.com/lfdt-ibc/ibc-go/v11/modules/core/exported"
 )
@@ -50,14 +48,33 @@ func (cs *ClientState) verifyHeader(
 ) error {
 	currentTimestamp := ctx.BlockTime()
 
-	// Retrieve trusted consensus states for each Header in misbehaviour
+	if header == nil {
+		return errorsmod.Wrap(clienttypes.ErrInvalidHeader, "missing header")
+	}
+
 	consState, found := GetConsensusState(clientStore, cdc, header.TrustedHeight)
 	if !found {
 		return errorsmod.Wrapf(clienttypes.ErrConsensusStateNotFound, "could not get trusted consensus state from clientStore for Header at TrustedHeight: %s", header.TrustedHeight)
 	}
+	if header.SignedHeader == nil || header.Header == nil {
+		return errorsmod.Wrap(clienttypes.ErrInvalidHeader, "missing signed header")
+	}
 
-	if err := checkTrustedHeader(header, consState); err != nil {
+	tmTrustedValidators, params, err := trustedValidators(clientStore, header, consState)
+	if err != nil {
 		return err
+	}
+	if params == nil && header.HashedParams != nil {
+		// Permissionless relaying must not cut off a client whose operator
+		// still relies on a legacy-only relayer.
+		if !PairedUpdatesEnabled(clientStore) {
+			return errorsmod.Wrap(ErrInvalidHeader, "paired updates are not enabled for this client")
+		}
+		// A verified replay at the tip can supply the omitted preimage.
+		// Never lock the client behind its latest consensus state.
+		if header.GetHeight().LT(cs.LatestHeight) {
+			return errorsmod.Wrap(ErrInvalidHeaderHeight, "paired transition precedes latest client height")
+		}
 	}
 
 	// UpdateClient only accepts updates with a header at the same revision
@@ -68,11 +85,6 @@ func (cs *ClientState) verifyHeader(
 			"header height revision %d does not match trusted header revision %d",
 			header.GetHeight().GetRevisionNumber(), header.TrustedHeight.RevisionNumber,
 		)
-	}
-
-	tmTrustedValidators, err := cmttypes.ValidatorSetFromProto(header.TrustedValidators)
-	if err != nil {
-		return errorsmod.Wrap(err, "trusted validator set in not tendermint validator set type")
 	}
 
 	tmSignedHeader, err := cmttypes.SignedHeaderFromProto(header.SignedHeader)
@@ -93,9 +105,8 @@ func (cs *ClientState) verifyHeader(
 		)
 	}
 
-	// Construct a trusted header using the fields in consensus state
-	// Only Height, Time, and NextValidatorsHash are necessary for verification
-	// NOTE: updates must be within the same revision
+	// Reconstruct the trusted header from consensus state and, after the
+	// transition, its previously authenticated native commitments.
 	trustedHeader := cmttypes.Header{
 		ChainID:            cs.GetChainID(),
 		Height:             int64(header.TrustedHeight.RevisionHeight),
@@ -103,7 +114,13 @@ func (cs *ClientState) verifyHeader(
 		NextValidatorsHash: consState.NextValidatorsHash,
 	}
 	signedHeader := cmttypes.SignedHeader{
-		Header: &trustedHeader,
+		Header:       &trustedHeader,
+		HashedParams: params,
+	}
+	if params != nil {
+		trustedHeader.ConsensusHash = cmttypes.HashConsensusParams(params)
+	} else if tmValidatorSet.IsPaired() {
+		return cs.verifyDualSignedHeader(&signedHeader, tmTrustedValidators, tmSignedHeader, tmValidatorSet, currentTimestamp)
 	}
 
 	// Verify next header with the passed-in trustedVals
@@ -147,9 +164,12 @@ func (cs *ClientState) UpdateState(ctx sdk.Context, cdc codec.BinaryCodec, clien
 		cs.pruneOldestConsensusState(ctx, cdc, clientStore)
 	}
 
-	// check for duplicate update
+	// A verified replay of the transition can add native commitments without
+	// resetting delay periods on an already stored Ed25519 consensus state.
 	if _, found := GetConsensusState(clientStore, cdc, header.GetHeight()); found {
-		// perform no-op
+		if header.HashedParams != nil && !IsPaired(clientStore) {
+			setPairedParams(clientStore, header.GetHeight(), header.HashedParams)
+		}
 		return []exported.Height{header.GetHeight()}
 	}
 
@@ -161,16 +181,13 @@ func (cs *ClientState) UpdateState(ctx sdk.Context, cdc codec.BinaryCodec, clien
 		cs.LatestHeight = height
 	}
 
-	consensusState := &ConsensusState{
-		Timestamp:          header.GetTime(),
-		Root:               commitmenttypes.NewMerkleRoot(header.Header.GetAppHash()),
-		NextValidatorsHash: header.Header.NextValidatorsHash,
-	}
-
 	// set client state, consensus state and associated metadata
 	setClientState(clientStore, cdc, cs)
-	setConsensusState(clientStore, cdc, consensusState, header.GetHeight())
-	setConsensusMetadata(ctx, clientStore, header.GetHeight())
+	setConsensusState(clientStore, cdc, header.ConsensusState(), height)
+	setConsensusMetadata(ctx, clientStore, height)
+	if header.HashedParams != nil {
+		setPairedParams(clientStore, height, header.HashedParams)
+	}
 
 	return []exported.Height{height}
 }
@@ -214,24 +231,4 @@ func (cs *ClientState) UpdateStateOnMisbehaviour(ctx sdk.Context, cdc codec.Bina
 	cs.FrozenHeight = FrozenHeight
 
 	clientStore.Set(host.ClientStateKey(), clienttypes.MustMarshalClientState(cdc, cs))
-}
-
-// checkTrustedHeader checks that consensus state matches trusted fields of Header
-func checkTrustedHeader(header *Header, consState *ConsensusState) error {
-	tmTrustedValidators, err := cmttypes.ValidatorSetFromProto(header.TrustedValidators)
-	if err != nil {
-		return errorsmod.Wrap(err, "trusted validator set in not tendermint validator set type")
-	}
-
-	// assert that trustedVals is NextValidators of last trusted header
-	// to do this, we check that trustedVals.Hash() == consState.NextValidatorsHash
-	tvalHash := tmTrustedValidators.Hash()
-	if !bytes.Equal(consState.NextValidatorsHash, tvalHash) {
-		return errorsmod.Wrapf(
-			ErrInvalidValidatorSet,
-			"trusted validators %s, does not hash to latest trusted validators. Expected: %X, got: %X",
-			header.TrustedValidators, consState.NextValidatorsHash, tvalHash,
-		)
-	}
-	return nil
 }

@@ -34,6 +34,11 @@ func (ClientState) CheckForMisbehaviour(ctx sdk.Context, cdc codec.BinaryCodec, 
 			// This header has already been submitted and the necessary state is already stored
 			// in client store, thus we can return early without further validation.
 			if reflect.DeepEqual(existingConsState, tmHeader.ConsensusState()) {
+				// The legacy state can be identical across an ML-DSA key
+				// change. A conflicting native commitment is still a fork.
+				if params, ok := GetPairedParams(clientStore, tmHeader.GetHeight()); ok {
+					return !reflect.DeepEqual(params, tmHeader.HashedParams)
+				}
 				return false
 			}
 
@@ -95,6 +100,22 @@ func (ClientState) CheckForMisbehaviour(ctx sdk.Context, cdc codec.BinaryCodec, 
 // Misbehaviour sets frozen height to {0, 1} since it is only used as a boolean value (zero or non-zero).
 func (cs *ClientState) verifyMisbehaviour(ctx sdk.Context, clientStore storetypes.KVStore, cdc codec.BinaryCodec, misbehaviour *Misbehaviour) error {
 	// Regardless of the type of misbehaviour, ensure that both headers are valid and would have been accepted by light-client
+	if misbehaviour == nil || misbehaviour.Header1 == nil || misbehaviour.Header2 == nil ||
+		misbehaviour.Header1.SignedHeader == nil || misbehaviour.Header2.SignedHeader == nil {
+		return errorsmod.Wrap(clienttypes.ErrInvalidMisbehaviour, "missing signed header")
+	}
+	// Use exactly the update trust path for both sides of paired evidence.
+	// In particular, legacy signatures from an old anchor cannot freeze a
+	// client which has already transitioned to native commitments.
+	if IsPaired(clientStore) || misbehaviour.Header1.HashedParams != nil || misbehaviour.Header2.HashedParams != nil {
+		if err := cs.verifyHeader(ctx, clientStore, cdc, misbehaviour.Header1); err != nil {
+			return errorsmod.Wrap(err, "verifying Header1 in Misbehaviour failed")
+		}
+		if err := cs.verifyHeader(ctx, clientStore, cdc, misbehaviour.Header2); err != nil {
+			return errorsmod.Wrap(err, "verifying Header2 in Misbehaviour failed")
+		}
+		return nil
+	}
 
 	// Retrieve trusted consensus states for each Header in misbehaviour
 	tmConsensusState1, found := GetConsensusState(clientStore, cdc, misbehaviour.Header1.TrustedHeight)
@@ -112,14 +133,10 @@ func (cs *ClientState) verifyMisbehaviour(ctx sdk.Context, clientStore storetype
 	// NOTE: header height and commitment root assertions are checked in
 	// misbehaviour.ValidateBasic by the client keeper and msg.ValidateBasic
 	// by the base application.
-	if err := checkMisbehaviourHeader(
-		cs, tmConsensusState1, misbehaviour.Header1, ctx.BlockTime(),
-	); err != nil {
+	if err := checkMisbehaviourHeader(cs, clientStore, tmConsensusState1, misbehaviour.Header1, ctx.BlockTime()); err != nil {
 		return errorsmod.Wrap(err, "verifying Header1 in Misbehaviour failed")
 	}
-	if err := checkMisbehaviourHeader(
-		cs, tmConsensusState2, misbehaviour.Header2, ctx.BlockTime(),
-	); err != nil {
+	if err := checkMisbehaviourHeader(cs, clientStore, tmConsensusState2, misbehaviour.Header2, ctx.BlockTime()); err != nil {
 		return errorsmod.Wrap(err, "verifying Header2 in Misbehaviour failed")
 	}
 
@@ -129,21 +146,16 @@ func (cs *ClientState) verifyMisbehaviour(ctx sdk.Context, clientStore storetype
 // checkMisbehaviourHeader checks that a Header in Misbehaviour is valid misbehaviour given
 // a trusted ConsensusState
 func checkMisbehaviourHeader(
-	clientState *ClientState, consState *ConsensusState, header *Header, currentTimestamp time.Time,
+	clientState *ClientState, clientStore storetypes.KVStore, consState *ConsensusState, header *Header, currentTimestamp time.Time,
 ) error {
-	tmTrustedValset, err := cmttypes.ValidatorSetFromProto(header.TrustedValidators)
+	tmTrustedValset, _, err := trustedValidators(clientStore, header, consState)
 	if err != nil {
-		return errorsmod.Wrap(err, "trusted validator set is not tendermint validator set type")
+		return err
 	}
 
 	tmCommit, err := cmttypes.CommitFromProto(header.Commit)
 	if err != nil {
 		return errorsmod.Wrap(err, "commit is not tendermint commit type")
-	}
-
-	// check the trusted fields for the header against ConsensusState
-	if err := checkTrustedHeader(header, consState); err != nil {
-		return err
 	}
 
 	// assert that the age of the trusted consensus state is not older than the trusting period

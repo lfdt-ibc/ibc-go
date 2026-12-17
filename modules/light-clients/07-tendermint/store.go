@@ -342,4 +342,5 @@ func deleteConsensusMetadata(clientStore storetypes.KVStore, height exported.Hei
 	deleteProcessedTime(clientStore, height)
 	deleteProcessedHeight(clientStore, height)
 	deleteIterationKey(clientStore, height)
+	clientStore.Delete(pairedParamsKey(height))
 }

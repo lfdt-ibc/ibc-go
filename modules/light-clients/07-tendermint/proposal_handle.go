@@ -41,11 +41,6 @@ func (cs *ClientState) CheckSubstituteAndUpdateState(
 		return errorsmod.Wrap(clienttypes.ErrInvalidSubstitute, "subject client state does not match substitute client state")
 	}
 
-	if cs.status(ctx, subjectClientStore, cdc) == exported.Frozen {
-		// unfreeze the client
-		cs.FrozenHeight = clienttypes.ZeroHeight()
-	}
-
 	// copy consensus states and processed time from substitute to subject
 	// starting from initial height and ending on the latest height (inclusive)
 	height := substituteClientState.LatestHeight
@@ -55,7 +50,13 @@ func (cs *ClientState) CheckSubstituteAndUpdateState(
 		return errorsmod.Wrap(clienttypes.ErrConsensusStateNotFound, "unable to retrieve latest consensus state for substitute client")
 	}
 
-	setConsensusState(subjectClientStore, cdc, consensusState, height)
+	params, found := GetPairedParams(substituteClientStore, height)
+	if found != IsPaired(substituteClientStore) || (IsPaired(subjectClientStore) && !found) {
+		return errorsmod.Wrap(clienttypes.ErrInvalidSubstitute, "substitute must preserve paired consensus commitments")
+	}
+	if found && !PairedUpdatesEnabled(subjectClientStore) {
+		return errorsmod.Wrap(clienttypes.ErrInvalidSubstitute, "subject has not enabled paired updates")
+	}
 
 	// set metadata stored for the substitute consensus state
 	processedHeight, found := GetProcessedHeight(substituteClientStore, height)
@@ -68,7 +69,16 @@ func (cs *ClientState) CheckSubstituteAndUpdateState(
 		return errorsmod.Wrap(clienttypes.ErrUpdateClientFailed, "unable to retrieve processed time for substitute client latest height")
 	}
 
+	if cs.status(ctx, subjectClientStore, cdc) == exported.Frozen {
+		cs.FrozenHeight = clienttypes.ZeroHeight()
+	}
+
+	setConsensusState(subjectClientStore, cdc, consensusState, height)
 	setConsensusMetadataWithValues(subjectClientStore, height, processedHeight, processedTime)
+	if params != nil {
+		setPairedParams(subjectClientStore, height, params)
+		subjectClientStore.Set([]byte(pairedRecoveryKey), bigEndianHeightBytes(height))
+	}
 
 	cs.LatestHeight = substituteClientState.LatestHeight
 	cs.ChainId = substituteClientState.ChainId
