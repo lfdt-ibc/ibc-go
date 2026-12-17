@@ -46,3 +46,4 @@ To suggest an ADR, please make use of the [ADR template](https://github.com/lfdt
 | [025](./adr-025-ibc-passive-channels.md) | IBC passive channels | Deprecated |
 | [026](./adr-026-ibc-client-recovery-mechanisms.md) | IBC client recovery mechanisms | Accepted |
 | [027](./adr-027-ibc-wasm.md) | Wasm based light clients | Accepted |
+| [028](./adr-028-paired-consensus.md) | In-place ML-DSA-65 verification for ICS-07 | Proposed |
