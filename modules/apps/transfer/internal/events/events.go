@@ -39,7 +39,7 @@ func EmitOnRecvPacketEvent(ctx sdk.Context, packetData types.InternalTransferRep
 		sdk.NewAttribute(types.AttributeKeyDenom, packetData.Token.Denom.Path()),
 		sdk.NewAttribute(types.AttributeKeyAmount, packetData.Token.Amount),
 		sdk.NewAttribute(types.AttributeKeyMemo, packetData.Memo),
-		sdk.NewAttribute(types.AttributeKeyAckSuccess, strconv.FormatBool(ack.Success())),
+		sdk.NewAttribute(types.AttributeKeyAckSuccess, strconv.FormatBool(ack != nil && ack.Success())),
 	}
 
 	if ackErr != nil {
