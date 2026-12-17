@@ -102,7 +102,7 @@ func TestValidate(t *testing.T) {
 				},
 				Amount: "0",
 			},
-			types.ErrInvalidAmount,
+			errors.New("amount must be strictly positive: got 0: invalid token amount"),
 		},
 		{
 			"failure: amount is negative",
@@ -116,7 +116,7 @@ func TestValidate(t *testing.T) {
 				},
 				Amount: "-1",
 			},
-			types.ErrInvalidAmount,
+			errors.New("amount must be strictly positive: got -1: invalid token amount"),
 		},
 		{
 			"failure: invalid identifier in trace",
