@@ -3,6 +3,7 @@
 package types_test
 
 import (
+	ics23 "github.com/cosmos/ics23/go"
 	"fmt"
 	"testing"
 
@@ -154,4 +155,21 @@ func TestApplyPrefix(t *testing.T) {
 	key1, err := prefixedPath.GetKey(1)
 	require.NoError(t, err, "get key 1 returns error")
 	require.Equal(t, pathBz, key1, "key 1 does not match expected value")
+}
+
+func TestEmptyProofSliceRejected(t *testing.T) {
+	proof := types.MerkleProof{
+		Proofs: []*ics23.CommitmentProof{},
+	}
+	root := types.NewMerkleRoot([]byte("root"))
+	path := types.NewMerklePath()
+	specs := []*ics23.ProofSpec{}
+
+	require.NotPanics(t, func() {
+		err := proof.VerifyNonMembership(specs, &root, path)
+		require.ErrorIs(t, err, types.ErrInvalidMerkleProof)
+	})
+
+	err := proof.VerifyMembership(specs, &root, path, []byte("root"))
+	require.ErrorIs(t, err, types.ErrInvalidMerkleProof)
 }
