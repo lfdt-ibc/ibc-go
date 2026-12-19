@@ -195,7 +195,7 @@ func verifyChainedMembershipProof(root []byte, specs []*ics23.ProofSpec, proofs 
 // which correspond to individual trees. The length of these keys and their proofs
 // must equal the length of the given specs. All arguments must be non-empty.
 func validateVerificationArgs(proof MerkleProof, path v2.MerklePath, specs []*ics23.ProofSpec, root exported.Root) error {
-	if proof.GetProofs() == nil {
+	if len(proof.GetProofs()) == 0 {
 		return errorsmod.Wrap(ErrInvalidMerkleProof, "proof must not be empty")
 	}
 
