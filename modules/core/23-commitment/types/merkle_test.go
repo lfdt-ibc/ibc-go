@@ -75,6 +75,28 @@ func (s *MerkleTestSuite) TestVerifyMembership() {
 	}
 }
 
+// TestVerifyMembershipWithNonExistenceProof checks that the error is the same each time.
+func (s *MerkleTestSuite) TestVerifyMembershipWithNonExistenceProof() {
+	s.kvStore.Set([]byte("MYKEY"), []byte("MYVALUE"))
+	cid := s.store.Commit()
+
+	res, err := s.store.Query(&storetypes.RequestQuery{
+		Path:  fmt.Sprintf("/%s/key", s.storeKey.Name()), // required path to get key/value+proof
+		Data:  []byte("MYABSENTKEY"),
+		Prove: true,
+	})
+	s.Require().NoError(err)
+
+	proof, err := types.ConvertProofs(res.ProofOps)
+	s.Require().NoError(err)
+
+	root := types.NewMerkleRoot(cid.Hash)
+	path := types.NewMerklePath([]byte(s.storeKey.Name()), []byte("MYABSENTKEY"))
+	err = proof.VerifyMembership(types.GetSDKSpecs(), &root, path, []byte("MYVALUE"))
+	s.Require().ErrorIs(err, types.ErrInvalidProof)
+	s.Require().ErrorContains(err, "commitment proof must be existence proof. got: *ics23.CommitmentProof at index 0")
+}
+
 func (s *MerkleTestSuite) TestVerifyNonMembership() {
 	s.kvStore.Set([]byte("MYKEY"), []byte("MYVALUE"))
 	cid := s.store.Commit()

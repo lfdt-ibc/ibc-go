@@ -171,7 +171,7 @@ func verifyChainedMembershipProof(root []byte, specs []*ics23.ProofSpec, proofs 
 
 		ep := proofs[i].GetExist()
 		if ep == nil {
-			return errorsmod.Wrapf(ErrInvalidProof, "commitment proof must be existence proof. got: %T at index %d", i, proofs[i])
+			return errorsmod.Wrapf(ErrInvalidProof, "commitment proof must be existence proof. got: %T at index %d", proofs[i], i)
 		}
 
 		// verify membership of the proof at this index with appropriate key and value
